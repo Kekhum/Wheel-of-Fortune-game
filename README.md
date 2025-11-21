@@ -5,8 +5,6 @@ Aplikacja webowa w Pythonie (Flask) do gry w "Koło Fortuny" z automatycznym zap
 ![Python](https://img.shields.io/badge/python-3.8+-blue.svg)
 ![Flask](https://img.shields.io/badge/flask-3.0.0-green.svg)
 
-**[Szybki Start →](QUICKSTART.md)**
-
 ## Funkcjonalności
 
 - **Zarządzanie graczami**: Dodawanie graczy przed rozpoczęciem gry

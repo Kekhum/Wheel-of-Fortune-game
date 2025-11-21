@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Koło Fortuny</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+
+        <!-- Powiadomienie o zapisanej grze -->
+        <div id="resumeGameNotification" class="section" style="display:none;">
+            <div class="resume-box">
+                <h2>Znaleziono zapisaną grę!</h2>
+                <p>Możesz kontynuować poprzednią rozgrywkę lub rozpocząć nową.</p>
+                <div style="display: flex; gap: 15px; margin-top: 20px;">
+                    <button onclick="resumeGame()" class="btn-resume">Wznów Grę</button>
+                    <button onclick="startNewGame()" class="btn-new">Nowa Gra</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sekcja konfiguracji graczy -->
+        <div id="setupSection" class="section">
+            <h2>Konfiguracja Gry</h2>
+
+            <div class="setup-box">
+                <h3>1. Dodaj Graczy</h3>
+                <div class="input-group">
+                    <input type="text" id="playerNameInput" placeholder="Imię gracza">
+                    <button onclick="addPlayer()">Dodaj</button>
+                </div>
+                <ul id="playersList"></ul>
+                <button id="confirmPlayersBtn" onclick="confirmPlayers()" disabled>Zatwierdź Graczy</button>
+            </div>
+
+            <div class="setup-box" id="puzzleSetBox" style="display:none;">
+                <h3>2. Wybierz Zestaw Haseł</h3>
+                <div id="puzzleSetsList"></div>
+                <button onclick="showCreatePuzzleForm()">+ Stwórz Nowy Zestaw</button>
+            </div>
+        </div>
+
+        <!-- Formularz tworzenia zestawu -->
+        <div id="createPuzzleSection" class="section" style="display:none;">
+            <h2>✨ Nowy Zestaw Haseł</h2>
+            <div class="setup-box">
+                <div class="form-group">
+                    <label>Nazwa pliku (bez spacji)</label>
+                    <input type="text" id="setFilename" placeholder="np. filmy, cytaty, miasta">
+                </div>
+
+                <div class="form-group">
+                    <label>Nazwa zestawu</label>
+                    <input type="text" id="setName" placeholder="np. Filmy Klasyczne">
+                </div>
+
+                <div class="form-group">
+                    <label>Opis zestawu</label>
+                    <textarea id="setDescription" placeholder="Krótki opis zestawu haseł" rows="3"></textarea>
+                </div>
+
+                <div class="form-divider"></div>
+
+                <h3>📝 Hasła do odgadnięcia</h3>
+                <div id="puzzlesInputs">
+                    <div class="puzzle-input-row">
+                        <div class="puzzle-input">
+                            <label>Kategoria</label>
+                            <input type="text" placeholder="np. Film, Cytat, Miasto" class="puzzle-category">
+                        </div>
+                        <div class="puzzle-input">
+                            <label>Hasło</label>
+                            <input type="text" placeholder="Wpisz hasło do odgadnięcia" class="puzzle-phrase">
+                        </div>
+                        <button class="btn-remove-puzzle" onclick="removePuzzleInput(this)" title="Usuń hasło">✕</button>
+                    </div>
+                </div>
+
+                <button onclick="addPuzzleInput()" class="btn-add-puzzle">+ Dodaj Kolejne Hasło</button>
+
+                <div class="form-actions">
+                    <button onclick="savePuzzleSet()" class="btn-save">💾 Zapisz Zestaw</button>
+                    <button onclick="cancelPuzzleCreation()" class="btn-cancel">Anuluj</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Główny ekran gry -->
+        <div id="gameSection" class="section" style="display:none;">
+            <div class="game-header">
+                <div class="category">
+                    <strong>Kategoria:</strong> <span id="categoryDisplay"></span>
+                </div>
+                <div class="puzzle-counter">
+                    Hasło: <span id="puzzleCounter">1/10</span>
+                </div>
+            </div>
+
+            <div id="puzzleBoard"></div>
+
+            <div class="players-panel">
+                <h3>Gracze</h3>
+                <div id="playersDisplay"></div>
+            </div>
+
+            <div class="current-player">
+                Teraz gra: <strong id="currentPlayerName"></strong>
+            </div>
+
+            <div class="alphabet">
+                <div id="alphabetButtons"></div>
+            </div>
+
+            <div class="game-controls">
+                <button id="nextPuzzleBtn" onclick="goToNextPuzzle()" style="display:none;" class="btn-next-puzzle">✓ Następne Hasło</button>
+                <button onclick="showGuessPhraseDialog()">Zgaduję Całe Hasło</button>
+                <button onclick="skipPlayer()">Pomiń Gracza</button>
+                <button onclick="showPointsAdjustment()">Popraw Punkty</button>
+                <button onclick="endGameNow()" class="btn-end-game">🏆 Zakończ Grę</button>
+                <button onclick="exitToMainMenu()" class="btn-exit">← Wyjdź do Menu</button>
+            </div>
+        </div>
+
+        <!-- Leaderboard końcowy -->
+        <div id="leaderboardSection" class="section" style="display:none;">
+            <h2>🏆 Koniec Gry - Wyniki</h2>
+            <div id="leaderboardDisplay"></div>
+            <button onclick="resetGame()">Nowa Gra</button>
+        </div>
+
+        <!-- Dialogi modalne -->
+        <div id="guessPhraseDialog" class="modal" style="display:none;">
+            <div class="modal-content">
+                <h3>Zgadnij Całe Hasło</h3>
+                <input type="text" id="phraseGuessInput" placeholder="Wpisz hasło">
+                <div class="modal-buttons">
+                    <button onclick="submitPhraseGuess()">Sprawdź</button>
+                    <button onclick="closeGuessPhraseDialog()">Anuluj</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="pointsDialog" class="modal" style="display:none;">
+            <div class="modal-content">
+                <h3>Popraw Punkty</h3>
+                <div id="pointsAdjustmentList"></div>
+                <button onclick="closePointsDialog()">Zamknij</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
